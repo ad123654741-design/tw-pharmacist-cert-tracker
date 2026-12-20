@@ -794,12 +794,12 @@ html, body {
   white-space: nowrap;
 }
 
-.col-status  { width: 122px; }
-.col-name    { width: 31%; }
-.col-target  { width: 22%; }
+.col-status  { width: 118px; }
+.col-name    { width: 33%; }
+.col-target  { width: 23%; }
 .col-rule    { width: 19%; }
-.col-expiry  { width: 162px; }
-.col-actions { width: 110px; }
+.col-expiry  { width: 158px; }
+.col-actions { width: 78px; }
 
 .registry-table tbody tr.group-row td {
   background: var(--cat-bg, #EDF3F9);
@@ -851,65 +851,124 @@ html, body {
   vertical-align: top;
 }
 
-/* Crisp Left Accent Indicator per Status (fallback subtle category rule when unacquired) */
+/* Crisp Left Accent Indicator + Subtle Row Tint per Status */
 .registry-table tbody tr.cert-row td:first-child {
   border-left: 3px solid var(--cat-bd, #D5DFE9);
 }
+.registry-table tbody tr.cert-row.row-acquired {
+  background: #F3FAF7;
+}
+.registry-table tbody tr.cert-row.row-acquired:hover {
+  background: #E7F5EE;
+}
 .registry-table tbody tr.cert-row.row-acquired td:first-child {
-  border-left-color: var(--status-valid-bar);
+  border-left: 4px solid #0F6B50;
 }
-.registry-table tbody tr.cert-row.row-warn td:first-child {
-  border-left-color: var(--status-warn-bar);
+.registry-table tbody tr.cert-row.row-planned {
+  background: #F4F8FF;
 }
-.registry-table tbody tr.cert-row.row-expired td:first-child {
-  border-left-color: var(--status-expired-bar);
+.registry-table tbody tr.cert-row.row-planned:hover {
+  background: #E9F2FF;
 }
 .registry-table tbody tr.cert-row.row-planned td:first-child {
-  border-left-color: var(--status-planned-bar);
+  border-left: 4px solid #1F62AD;
+}
+.registry-table tbody tr.cert-row.row-warn {
+  background: #FFFBF0;
+}
+.registry-table tbody tr.cert-row.row-warn:hover {
+  background: #FEF3D6;
+}
+.registry-table tbody tr.cert-row.row-warn td:first-child {
+  border-left: 4px solid #C97A00;
+}
+.registry-table tbody tr.cert-row.row-expired {
+  background: #FFF5F5;
+}
+.registry-table tbody tr.cert-row.row-expired:hover {
+  background: #FDE9E9;
+}
+.registry-table tbody tr.cert-row.row-expired td:first-child {
+  border-left: 4px solid #B92424;
 }
 
-/* Inline Status Select (Flat, Crisp, Color-Coded) */
+/* Inline Status Select — High-Contrast Clinical Hierarchy (Flat, Sharp) */
 .inline-status-select {
   width: 100%;
-  height: 29px;
-  padding: 0 6px;
+  height: 30px;
+  padding: 0 7px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-default);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   cursor: pointer;
   outline: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
+.inline-status-select:focus {
+  box-shadow: 0 0 0 2px rgba(11, 114, 114, 0.22);
+}
+
+.inline-status-select option {
+  background-color: #FFFFFF;
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+/* 未規劃：低視覺權重霧灰，退居背景不干擾視線 */
 .inline-status-select.st-none {
-  background: var(--status-none-bg);
-  color: var(--status-none-fg);
-  border-color: #D2DBE4;
+  background-color: #F4F6F9;
+  color: #64748B;
+  border-color: #CBD5E1;
+  font-weight: 500;
+}
+.inline-status-select.st-none:hover {
+  background-color: #EBF0F5;
+  border-color: #94A3B8;
+  color: #475569;
 }
 
+/* 規劃中：清亮湛藍中高彩度底＋深藍字＋實藍框 */
 .inline-status-select.st-planned {
-  background: var(--status-planned-bg);
-  color: var(--status-planned-fg);
-  border-color: #B4CEEA;
+  background-color: #CFE3FD;
+  color: #103F8A;
+  border-color: #4F8CE6;
+  font-weight: 700;
+}
+.inline-status-select.st-planned:hover {
+  background-color: #BDD7FC;
+  border-color: #2563EB;
 }
 
+/* 已取得：質感深森綠實心填充＋純白字，最高辨識錨點 */
 .inline-status-select.st-acquired {
-  background: var(--status-valid-bg);
-  color: var(--status-valid-fg);
-  border-color: #A7D7C2;
+  background-color: #0F6B50;
+  color: #FFFFFF;
+  border-color: #0A4F3B;
+  font-weight: 700;
+}
+.inline-status-select.st-acquired:hover {
+  background-color: #0B5942;
+  border-color: #073D2D;
 }
 
+/* 即將到期：醒目暖琥珀底＋深棕字＋琥珀框 */
 .inline-status-select.st-warn {
-  background: var(--status-warn-bg);
-  color: var(--status-warn-fg);
-  border-color: #E5C17B;
+  background-color: #FDE3A2;
+  color: #7A3B00;
+  border-color: #D48200;
+  font-weight: 700;
 }
 
+/* 已逾期：高警示深磚紅實心填充＋純白字 */
 .inline-status-select.st-expired {
-  background: var(--status-expired-bg);
-  color: var(--status-expired-fg);
-  border-color: #E7A9A4;
+  background-color: #B92424;
+  color: #FFFFFF;
+  border-color: #8F1B1B;
+  font-weight: 700;
 }
 
 /* Name Column — Clear Typographic & Color Weight */
@@ -1069,9 +1128,8 @@ html, body {
 /* Actions Column */
 .row-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: center;
+  justify-content: flex-start;
 }
 
 .btn-row-edit {
@@ -1079,24 +1137,13 @@ html, body {
   border-color: #96CECC;
   color: var(--brand-primary);
   font-weight: 600;
+  min-width: 52px;
 }
 
 .btn-row-edit:hover {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
   color: #FFFFFF;
-}
-
-.row-ext-link {
-  font-size: 12px;
-  color: #1D568C;
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.row-ext-link:hover {
-  color: var(--brand-navy);
-  text-decoration: underline;
 }
 
 /* Empty State */
@@ -2110,7 +2157,7 @@ html, body {
       <div class="brand-block">
         <h1 class="brand-title">台灣藥師進階認證暨證照維護系統</h1>
         <div class="brand-meta">
-          <span>7 大類進階認證與法定資格總覽</span>
+          <span id="brandCatSummary">7 大類進階認證與法定資格總覽</span>
           <span class="sync-status is-syncing" id="syncStatusBadge" title="點擊檢視或同步 Google Sheet 後端資料庫">
             <span class="sync-dot" aria-hidden="true"></span>
             <span id="syncStatusText">雲端同步中…</span>
@@ -2155,7 +2202,7 @@ html, body {
         <div class="kpi-label">總收錄認證</div>
         <div class="kpi-value-row">
           <span class="kpi-number" id="statTotal">0</span>
-          <span class="kpi-unit">項（7 大類）</span>
+          <span class="kpi-unit" id="statTotalUnit">項（7 大類）</span>
         </div>
       </button>
 
@@ -4351,7 +4398,12 @@ window.CERT_DATA = [
 
     const pct = all.length ? Math.round((acquired / all.length) * 100) : 0;
 
+    const catCount = liveCategories.length || 0;
     document.getElementById('statTotal').textContent = all.length;
+    const totalUnitEl = document.getElementById('statTotalUnit');
+    if (totalUnitEl && catCount) totalUnitEl.textContent = `項（${catCount} 大類）`;
+    const brandCatEl = document.getElementById('brandCatSummary');
+    if (brandCatEl && catCount) brandCatEl.textContent = `${catCount} 大類進階認證與法定資格總覽`;
     document.getElementById('statAcquired').textContent = acquired;
     document.getElementById('statAcquiredPct').textContent = `${pct}%`;
     document.getElementById('statAcquiredBar').style.width = `${pct}%`;
@@ -4553,15 +4605,6 @@ window.CERT_DATA = [
         expiryHtml = `<div class="expiry-box"><span class="expiry-certno">—</span></div>`;
       }
 
-      const effLinks = getEffectiveLinks(cert).filter((l) => isSafeUrl(l.url));
-      let primaryLink = '';
-      if (effLinks.length) {
-        const rawLabel = effLinks[0].label || '官方網站';
-        const shortLabel = rawLabel.length > 9 ? rawLabel.slice(0, 9) + '…' : rawLabel;
-        const extraTag = effLinks.length > 1 ? ` (+${effLinks.length - 1})` : '';
-        primaryLink = `<a href="${escapeHtml(effLinks[0].url)}" target="_blank" rel="noopener noreferrer" class="row-ext-link" data-stop-row="true" title="${escapeHtml(rawLabel + '：' + effLinks[0].url)}">${escapeHtml(shortLabel)} ↗${extraTag}</a>`;
-      }
-
       const memoHtml = rec.notes
         ? `<div class="cert-memo-snippet" title="${escapeHtml(rec.notes)}">備註：${escapeHtml(rec.notes)}</div>`
         : '';
@@ -4591,8 +4634,7 @@ window.CERT_DATA = [
           </td>
           <td class="col-actions">
             <div class="row-actions">
-              <button type="button" class="btn btn-secondary btn-sm btn-row-edit" data-open-drawer="${escapeHtml(cert.id)}">編輯</button>
-              ${primaryLink}
+              <button type="button" class="btn btn-secondary btn-sm btn-row-edit" data-open-drawer="${escapeHtml(cert.id)}">詳情</button>
             </div>
           </td>
         </tr>
