@@ -576,6 +576,7 @@ html, body {
   position: relative;
   flex: 1 1 300px;
   min-width: 220px;
+  cursor: pointer;
 }
 
 .search-icon {
@@ -596,6 +597,16 @@ html, body {
   border-width: 1.5px !important;
   background: #FFFFFF !important;
   font-weight: 500;
+  cursor: pointer;
+}
+
+.search-input:hover:not(:focus) {
+  border-color: #085858 !important;
+  box-shadow: 0 0 0 2px rgba(11, 114, 114, 0.14);
+}
+
+.search-input:focus {
+  cursor: text;
 }
 
 .search-input::placeholder {
@@ -611,6 +622,22 @@ html, body {
   background: #FFFFFF;
   border-color: #93B1C7;
   font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-bar .select-control:hover {
+  border-color: var(--brand-primary);
+}
+
+/* Global Desktop Pointer Cursor for All Clickable Controls */
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="date"]:not(:disabled),
+.expiry-placeholder {
+  cursor: pointer;
 }
 
 .input-control,
@@ -632,6 +659,7 @@ html, body {
 .select-control {
   padding-top: 0;
   padding-bottom: 0;
+  cursor: pointer;
 }
 
 .input-control:focus,
