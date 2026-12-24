@@ -80,6 +80,8 @@
 html, body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
@@ -197,6 +199,7 @@ html, body {
 
 .sync-status.is-live .sync-dot { background: #34D399; }
 .sync-status.is-syncing .sync-dot { background: #38BDF8; }
+.sync-status.is-fallback .sync-dot,
 .sync-status.is-offline .sync-dot { background: #FBBF24; }
 
 .sync-refresh-btn {
@@ -644,6 +647,8 @@ input[type="date"]:not(:disabled),
 .select-control,
 .textarea-control {
   height: 36px;
+  min-width: 0;
+  max-width: 100%;
   padding: 0 11px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
@@ -853,6 +858,46 @@ input[type="date"]:not(:disabled),
   font-size: 11.5px;
   font-weight: 500;
   color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.group-row-chevron {
+  display: none;
+  width: 14px;
+  height: 14px;
+  color: var(--cat-color, var(--brand-navy));
+  transition: transform 0.18s ease;
+}
+
+.group-row.is-expanded .group-row-chevron {
+  transform: rotate(180deg);
+}
+
+.mobile-only {
+  display: none !important;
+}
+
+.mobile-toggle-all-btn {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid #96CECC;
+  border-radius: var(--radius-xs);
+  background: #F1FAFA;
+  color: var(--brand-primary);
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mobile-toggle-all-btn:hover {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #FFFFFF;
 }
 
 .registry-table tbody tr.group-row:first-child td {
@@ -1992,11 +2037,11 @@ input[type="date"]:not(:disabled),
 }
 
 /* ==========================================================================
-   Responsive Design (Tablet & Mobile)
+   Responsive Design (Tablet & Mobile — Zero Clip, One-Screen Mobile Cockpit)
    ========================================================================== */
 @media (max-width: 1024px) {
   .kpi-strip {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .kpi-cell:nth-child(2) {
     border-right: none;
@@ -2009,62 +2054,529 @@ input[type="date"]:not(:disabled),
 }
 
 @media (max-width: 780px) {
+  /* Clean touch scrolling without visible scrollbars */
+  html,
+  body,
+  .category-tabs,
+  .drawer-body,
+  .modal-body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  .category-tabs::-webkit-scrollbar,
+  .drawer-body::-webkit-scrollbar,
+  .modal-body::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-only {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-only.hidden {
+    display: none !important;
+  }
+
+  .hide-mobile {
+    display: none !important;
+  }
+
   .container {
-    padding-left: 14px;
-    padding-right: 14px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .main-content {
+    padding-top: 10px;
+    padding-bottom: 18px;
+  }
+
+  /* Compact Symmetric Masthead (Fix flex-basis height trap in column mode) */
+  .masthead {
+    padding: 0;
   }
 
   .masthead-inner {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand-block {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .brand-meta {
+    margin-top: 4px;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  .sync-status {
+    font-size: 11px;
+    padding: 1px 7px;
   }
 
   .header-actions {
     width: 100%;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
 
+  .header-actions .btn {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .header-actions .btn .icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Compact Single-Row License Strip */
   .license-strip {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
+  .license-strip-left {
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .license-tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    flex-shrink: 0;
+  }
+
+  .license-label {
+    display: none;
+  }
+
+  .license-status {
+    font-size: 11.5px;
+    line-height: 1.35;
+    min-width: 0;
+  }
+
+  .license-strip-actions {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .license-strip-actions .btn-link {
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  /* 4-in-1 Compact Single-Row KPI Strip (Zero Clipped Borders) */
   .kpi-strip {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 8px;
+  }
+
+  .kpi-cell {
+    padding: 8px 4px 7px;
+    text-align: center;
+    min-width: 0;
+    border-right: 1px solid var(--border-default);
+    border-bottom: 3px solid transparent;
+  }
+
+  .kpi-cell:nth-child(2) {
+    border-right: 1px solid var(--border-default);
+  }
+
+  .kpi-cell:nth-child(1),
+  .kpi-cell:nth-child(2) {
+    border-bottom: 3px solid transparent;
+  }
+
+  .kpi-cell.is-active {
+    border-bottom-color: var(--brand-primary);
+  }
+
+  .kpi-cell:last-child {
+    border-right: none;
+  }
+
+  .kpi-label {
+    font-size: 10.5px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kpi-value-row {
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .kpi-number {
+    font-size: 19px;
+  }
+
+  .kpi-unit {
+    font-size: 10px;
+  }
+
+  .kpi-progress-track {
+    margin-top: 5px;
+    height: 2px;
+  }
+
+  .kpi-sub {
+    display: none !important;
+  }
+
+  /* Non-Sticky Compact Search & Filter Panel (Zero Overflow / Zero Clip) */
+  .control-panel {
+    position: static;
+    margin-bottom: 8px;
+    box-shadow: none;
+  }
+
+  .filter-bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .search-field {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .search-input {
+    height: 34px;
+    font-size: 13px;
+    padding-left: 32px;
+    padding-right: 10px;
+  }
+
+  .search-icon {
+    left: 10px;
+    width: 15px;
+    height: 15px;
+  }
+
+  .filter-selects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .filter-selects .select-control {
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    line-height: 28px;
+    font-size: 11.5px;
+    padding: 0 5px;
+  }
+
+  #btnResetFilters {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  /* Single-Row Touch-Swipeable Category Tabs (Zero Visible Scrollbar) */
+  .category-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 6px;
+    gap: 2px;
+  }
+
+  .cat-tab {
+    padding: 8px 9px 7px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Compact Toolbar with Mobile Expand/Collapse Toggle */
+  .table-toolbar {
+    padding: 2px 2px 6px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .table-toolbar-left {
+    gap: 6px;
+  }
+
+  .result-count {
+    font-size: 12px;
+  }
+
+  .category-desc {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  /* Zero-Clip Registry Container & Accordion Card Grid */
+  .registry-wrap {
+    overflow: visible;
+    border: 1px solid var(--border-strong);
   }
 
   .registry-table,
-  .registry-table thead,
-  .registry-table tbody,
-  .registry-table tr,
-  .registry-table td {
+  .registry-table tbody {
     display: block;
     width: 100%;
+    table-layout: auto;
+    border-collapse: separate;
   }
 
   .registry-table thead {
     display: none;
   }
 
-  .registry-table tbody tr.cert-row {
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--border-default);
+  .registry-table tbody tr.group-row {
+    display: block;
+    width: 100%;
   }
+
+  .registry-table tbody tr.group-row td {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+
+  .group-row-chevron {
+    display: inline-block;
+  }
+
+  .registry-table tbody tr.cert-row.mobile-collapsed {
+    display: none !important;
+  }
+
+  .registry-table tbody tr.cert-row {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "status expiry actions"
+      "name name name"
+      "rule rule rule";
+    align-items: center;
+    gap: 6px 8px;
+    width: 100%;
+    padding: 10px 11px;
+    border-bottom: 1px solid var(--border-default);
+    border-left: 4px solid var(--cat-bd, #D5DFE9);
+    box-sizing: border-box;
+  }
+
+  .registry-table tbody tr.cert-row:last-child {
+    border-bottom: none;
+  }
+
+  .registry-table tbody tr.cert-row.row-acquired { border-left-color: #0F6B50; }
+  .registry-table tbody tr.cert-row.row-planned  { border-left-color: #1F62AD; }
+  .registry-table tbody tr.cert-row.row-warn     { border-left-color: #C97A00; }
+  .registry-table tbody tr.cert-row.row-expired  { border-left-color: #B92424; }
 
   .registry-table tbody tr.cert-row td {
-    padding: 4px 0;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
     border-left: none !important;
+    box-sizing: border-box;
   }
 
-  .registry-table tbody tr.cert-row.row-acquired { border-left: 3px solid var(--status-valid-bar); }
-  .registry-table tbody tr.cert-row.row-warn { border-left: 3px solid var(--status-warn-bar); }
-  .registry-table tbody tr.cert-row.row-expired { border-left: 3px solid var(--status-expired-bar); }
-  .registry-table tbody tr.cert-row.row-planned { border-left: 3px solid var(--status-planned-bar); }
+  .registry-table tbody tr.cert-row td.col-status {
+    grid-area: status;
+    width: 104px;
+  }
 
-  .col-target { display: block; }
-  .inline-status-select { width: auto; min-width: 120px; }
-  .row-actions { flex-direction: row; align-items: center; gap: 14px; margin-top: 6px; }
+  .registry-table tbody tr.cert-row td.col-expiry {
+    grid-area: expiry;
+    width: 100%;
+  }
+
+  .registry-table tbody tr.cert-row td.col-actions {
+    grid-area: actions;
+    width: auto;
+  }
+
+  .registry-table tbody tr.cert-row td.col-name {
+    grid-area: name;
+    padding-top: 2px;
+  }
+
+  .registry-table tbody tr.cert-row td.col-rule {
+    grid-area: rule;
+    padding-top: 1px;
+  }
+
+  .registry-table tbody tr.cert-row td.col-target {
+    display: none !important;
+  }
+
+  .inline-status-select {
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    font-size: 11.5px;
+    padding: 0 5px;
+  }
+
+  .expiry-box {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .expiry-date-val {
+    font-size: 11.5px;
+  }
+
+  .expiry-tag {
+    font-size: 10.5px;
+    padding: 1px 5px;
+  }
+
+  .expiry-placeholder {
+    font-size: 11px;
+  }
+
+  .row-actions {
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+
+  .btn-row-edit {
+    height: 28px;
+    padding: 0 10px;
+    min-width: 48px;
+    font-size: 12px;
+  }
+
+  .cert-name {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .cert-issuer {
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+
+  .cert-memo-snippet {
+    max-width: 100%;
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  .rule-cell-stack {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 7px;
+  }
+
+  .rule-chip {
+    font-size: 10.5px;
+    padding: 1px 6px;
+  }
+
+  .cert-rule-text {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  /* Compact Footer */
+  .site-footer-compact {
+    margin-top: 12px;
+    padding: 10px 0 6px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-links {
+    gap: 6px 12px;
+  }
+
+  .footer-links a,
+  .footer-note {
+    font-size: 11.5px;
+  }
+
+  /* Drawer & Modals — Crisp Full-Fit Sheets with Zero Border Clipping */
+  .drawer {
+    width: 100%;
+    max-width: 100vw;
+    border-left: none;
+  }
+
+  .drawer-header {
+    padding: 14px 16px 12px;
+  }
+
+  .drawer-title {
+    font-size: 16px;
+  }
+
+  .drawer-section {
+    padding: 14px 16px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-panel {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+  }
+
+  .modal-header {
+    padding: 14px 16px 12px;
+  }
+
+  .modal-title {
+    font-size: 15.5px;
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+  }
 
   .form-row-2,
   .radio-grid-2,
@@ -2074,14 +2586,102 @@ input[type="date"]:not(:disabled),
     grid-template-columns: 1fr;
   }
 
-  .calendar-batch-bar {
-    flex-direction: column;
-    align-items: flex-start;
+  .segment-option {
+    font-size: 12.5px;
+    height: 34px;
+  }
+
+  .drawer-form-actions,
+  .modal-footer-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .drawer-form-actions .btn,
+  .modal-footer-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .modal-footer-actions .spacer {
+    display: none;
   }
 
   .spec-row {
     grid-template-columns: 1fr;
-    gap: 4px;
+    gap: 3px;
+    padding: 9px 0;
+  }
+
+  .link-editor-row {
+    grid-template-columns: minmax(0, 1fr) 32px;
+    gap: 6px;
+  }
+
+  .link-editor-row .link-edit-label {
+    grid-column: 1 / -1;
+  }
+
+  .sheet-config-box {
+    padding: 11px 12px;
+  }
+
+  .sheet-config-actions {
+    gap: 6px;
+  }
+
+  .sheet-id-editor {
+    flex-wrap: wrap;
+  }
+
+  .sheet-id-editor .input-control {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .backup-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .backup-row .btn,
+  .backup-row .file-btn-label {
+    width: 100%;
+  }
+
+  .calendar-batch-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 11px 12px;
+  }
+
+  .calendar-batch-bar .btn {
+    width: 100%;
+  }
+
+  /* Compact Floating Dock & Toast */
+  .floating-dock {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .dock-btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 56px;
+    text-align: center;
+    padding: 10px 14px;
+    font-size: 12.5px;
   }
 }
 
@@ -2227,10 +2827,10 @@ input[type="date"]:not(:disabled),
     <!-- Flat Architectural KPI Strip -->
     <section class="kpi-strip" aria-label="個人證照統計摘要">
       <button type="button" class="kpi-cell" data-kpi-filter="all" id="kpiTotal">
-        <div class="kpi-label">總收錄認證</div>
+        <div class="kpi-label">總收錄<span class="hide-mobile">認證</span></div>
         <div class="kpi-value-row">
           <span class="kpi-number" id="statTotal">0</span>
-          <span class="kpi-unit" id="statTotalUnit">項（7 大類）</span>
+          <span class="kpi-unit" id="statTotalUnit">項<span class="hide-mobile">（7 大類）</span></span>
         </div>
       </button>
 
@@ -2244,7 +2844,7 @@ input[type="date"]:not(:disabled),
       </button>
 
       <button type="button" class="kpi-cell" data-kpi-filter="planned" id="kpiPlanned">
-        <div class="kpi-label">規劃／進修中</div>
+        <div class="kpi-label">規劃<span class="hide-mobile">／進修</span>中</div>
         <div class="kpi-value-row">
           <span class="kpi-number kpi-accent-blue" id="statPlanned">0</span>
           <span class="kpi-unit">項</span>
@@ -2252,7 +2852,7 @@ input[type="date"]:not(:disabled),
       </button>
 
       <button type="button" class="kpi-cell" data-kpi-filter="alert" id="kpiAlert">
-        <div class="kpi-label">效期警示（180天內／逾期）</div>
+        <div class="kpi-label">效期警示<span class="hide-mobile">（180天內／逾期）</span></div>
         <div class="kpi-value-row">
           <span class="kpi-number" id="statAlert">0</span>
           <span class="kpi-unit" id="statAlertSub">項</span>
@@ -2303,6 +2903,7 @@ input[type="date"]:not(:disabled),
         <span class="result-count" id="resultCount">顯示 0 項</span>
         <span class="category-desc" id="categoryDesc"></span>
       </div>
+      <button type="button" class="mobile-toggle-all-btn mobile-only" id="btnMobileToggleAll">展開全部</button>
     </div>
 
     <!-- Primary Registry Table -->
@@ -3757,8 +4358,14 @@ window.CERT_DATA = [
     domainFilter: 'all',
     sort: 'default',
     activeCertId: null,
-    exportUseCurrentFilter: false
+    exportUseCurrentFilter: false,
+    mobileExpandedCat: null,
+    mobileExpandAll: false
   };
+
+  function isMobileViewport() {
+    return window.matchMedia('(max-width: 780px)').matches;
+  }
 
   let toastTimer = null;
   let searchPulseTimer = null;
@@ -4347,6 +4954,14 @@ window.CERT_DATA = [
     } else if (uiState.sort === 'planned_first') {
       const rank = { planned: 0, acquired: 1, none: 2 };
       filtered.sort((a, b) => rank[getRecord(a.id).status] - rank[getRecord(b.id).status]);
+    } else {
+      // Keep items cleanly grouped by category order even if sheet rows are appended out of order
+      const catOrder = new Map(getAllCategories().map((c, idx) => [c.id, idx]));
+      filtered.sort((a, b) => {
+        const oa = catOrder.has(a.categoryId) ? catOrder.get(a.categoryId) : 999;
+        const ob = catOrder.has(b.categoryId) ? catOrder.get(b.categoryId) : 999;
+        return oa - ob;
+      });
     }
 
     return filtered;
@@ -4429,7 +5044,7 @@ window.CERT_DATA = [
     const catCount = liveCategories.length || 0;
     document.getElementById('statTotal').textContent = all.length;
     const totalUnitEl = document.getElementById('statTotalUnit');
-    if (totalUnitEl && catCount) totalUnitEl.textContent = `項（${catCount} 大類）`;
+    if (totalUnitEl && catCount) totalUnitEl.innerHTML = `項<span class="hide-mobile">（${catCount} 大類）</span>`;
     const brandCatEl = document.getElementById('brandCatSummary');
     if (brandCatEl && catCount) brandCatEl.textContent = `${catCount} 大類進階認證與法定資格總覽`;
     document.getElementById('statAcquired').textContent = acquired;
@@ -4577,16 +5192,36 @@ window.CERT_DATA = [
 
     const rows = [];
     const showGroupHeaders = uiState.category === 'all' && uiState.sort === 'default';
+    const hasSearchOrFilter =
+      uiState.statusFilter !== 'all' ||
+      uiState.domainFilter !== 'all' ||
+      uiState.search.trim() !== '';
+    const useMobileAccordion = isMobileViewport() && showGroupHeaders && !hasSearchOrFilter;
+
+    const toggleAllBtn = document.getElementById('btnMobileToggleAll');
+    if (toggleAllBtn) {
+      if (useMobileAccordion) {
+        toggleAllBtn.classList.remove('hidden');
+        toggleAllBtn.textContent = uiState.mobileExpandAll ? '全部收合' : '展開全部';
+      } else {
+        toggleAllBtn.classList.add('hidden');
+      }
+    }
+
     let lastCatId = null;
 
     list.forEach((cert) => {
       const catTheme = getCatThemeClass(cert.categoryId);
+      const isCatExpanded = !useMobileAccordion || uiState.mobileExpandAll || uiState.mobileExpandedCat === cert.categoryId;
 
       if (showGroupHeaders && cert.categoryId !== lastCatId) {
         const cat = getCategoryById(cert.categoryId);
-        const catCount = list.filter((x) => x.categoryId === cert.categoryId).length;
+        const catItems = list.filter((x) => x.categoryId === cert.categoryId);
+        const catCount = catItems.length;
+        const catAcquired = catItems.filter((x) => getRecord(x.id).status === 'acquired').length;
+        const metaText = catAcquired > 0 ? `已取得 ${catAcquired} / 共 ${catCount} 項` : `共 ${catCount} 項`;
         rows.push(
-          `<tr class="group-row ${catTheme}"><td colspan="6"><div class="group-row-inner"><span>${escapeHtml(cat.name)}</span><span class="group-row-meta">共 ${catCount} 項</span></div></td></tr>`
+          `<tr class="group-row ${catTheme} ${isCatExpanded ? 'is-expanded' : ''}" data-group-cat="${escapeHtml(cert.categoryId)}"><td colspan="6"><div class="group-row-inner"><span>${escapeHtml(cat.name)}</span><span class="group-row-meta"><span>${metaText}</span><svg class="group-row-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg></span></div></td></tr>`
         );
         lastCatId = cert.categoryId;
       }
@@ -4594,7 +5229,7 @@ window.CERT_DATA = [
       const rec = getRecord(cert.id);
       const ev = evalCertExpiry(cert, rec);
 
-      let rowClass = `cert-row ${catTheme}`;
+      let rowClass = `cert-row ${catTheme}${isCatExpanded ? '' : ' mobile-collapsed'}`;
       let selectClass = 'inline-status-select st-none';
 
       if (rec.status === 'acquired') {
@@ -5421,6 +6056,8 @@ window.CERT_DATA = [
       uiState.statusFilter = 'all';
       uiState.domainFilter = 'all';
       uiState.sort = 'default';
+      uiState.mobileExpandedCat = null;
+      uiState.mobileExpandAll = false;
       document.getElementById('searchInput').value = '';
       document.getElementById('statusFilter').value = 'all';
       document.getElementById('domainFilter').value = 'all';
@@ -5430,6 +6067,23 @@ window.CERT_DATA = [
 
     document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
     document.getElementById('btnEmptyReset').addEventListener('click', resetFilters);
+
+    const mobileToggleBtn = document.getElementById('btnMobileToggleAll');
+    if (mobileToggleBtn) {
+      mobileToggleBtn.addEventListener('click', () => {
+        uiState.mobileExpandAll = !uiState.mobileExpandAll;
+        if (!uiState.mobileExpandAll) {
+          uiState.mobileExpandedCat = null;
+        }
+        renderTable();
+      });
+    }
+
+    let resizeRaf = null;
+    window.addEventListener('resize', () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => renderTable());
+    });
 
     // KPI Strip Quick Filters
     document.querySelectorAll('.kpi-cell').forEach((cell) => {
@@ -5484,6 +6138,18 @@ window.CERT_DATA = [
 
     document.getElementById('registryBody').addEventListener('click', (e) => {
       if (e.target.closest('[data-stop-row="true"]')) return;
+      const groupRow = e.target.closest('tr.group-row[data-group-cat]');
+      if (groupRow && isMobileViewport()) {
+        const catId = groupRow.dataset.groupCat;
+        if (uiState.mobileExpandAll) {
+          uiState.mobileExpandAll = false;
+          uiState.mobileExpandedCat = catId;
+        } else {
+          uiState.mobileExpandedCat = uiState.mobileExpandedCat === catId ? null : catId;
+        }
+        renderTable();
+        return;
+      }
       const openBtn = e.target.closest('[data-open-drawer]');
       if (openBtn) {
         openDrawer(openBtn.dataset.openDrawer);
